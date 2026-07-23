@@ -86,12 +86,14 @@ class SupplierForm:
         if not item:
             return
         values = self.tree.item(item, "values")
+        if not values:
+            return
         self.clear_form()
-        self.entry_id.insert(0, values[0])
-        self.entry_name.insert(0, values[1])
-        self.entry_contact.insert(0, values[2])
-        self.entry_email.insert(0, values[3])
-        self.entry_address.insert(0, values[4])
+        self.entry_id.insert(0, values[0] if len(values) > 0 and values[0] not in (None, "None") else "")
+        self.entry_name.insert(0, values[1] if len(values) > 1 and values[1] not in (None, "None") else "")
+        self.entry_contact.insert(0, values[2] if len(values) > 2 and values[2] not in (None, "None") else "")
+        self.entry_email.insert(0, values[3] if len(values) > 3 and values[3] not in (None, "None") else "")
+        self.entry_address.insert(0, values[4] if len(values) > 4 and values[4] not in (None, "None") else "")
 
     def add_supplier(self):
         query = "INSERT INTO Supplier (Supplier_ID, Supplier_Name, Contact_Number, Email, Address) VALUES (?, ?, ?, ?, ?)"

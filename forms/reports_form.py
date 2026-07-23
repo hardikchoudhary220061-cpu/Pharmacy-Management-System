@@ -90,7 +90,7 @@ class ReportsForm:
             JOIN Customer c ON s.Customer_ID = c.Customer_ID
             JOIN Medicine m ON s.Medicine_ID = m.Medicine_ID
             LEFT JOIN Billing b ON s.Sale_ID = b.Sale_ID
-            WHERE s.Sale_Date = CURDATE()
+            WHERE DATE(s.Sale_Date) = CURDATE()
             ORDER BY s.Sale_ID DESC
         """
         result = execute_query(query)

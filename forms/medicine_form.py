@@ -97,14 +97,14 @@ class MedicineForm:
         if not values:
             return
         self.clear_form()
-        self.entries["Medicine ID:"].insert(0, values[0])
-        self.entries["Name:"].insert(0, values[1])
-        self.entries["Category:"].insert(0, values[2])
-        self.entries["Batch No:"].insert(0, values[3])
-        self.entries["Exp Date (YYYY-MM-DD):"].insert(0, values[4])
-        self.entries["Unit Price:"].insert(0, values[5])
-        self.entries["Stock:"].insert(0, values[6])
-        self.entries["Supplier ID:"].insert(0, values[7])
+        self.entries["Medicine ID:"].insert(0, values[0] if len(values) > 0 and values[0] not in (None, "None") else "")
+        self.entries["Name:"].insert(0, values[1] if len(values) > 1 and values[1] not in (None, "None") else "")
+        self.entries["Category:"].insert(0, values[2] if len(values) > 2 and values[2] not in (None, "None") else "")
+        self.entries["Batch No:"].insert(0, values[3] if len(values) > 3 and values[3] not in (None, "None") else "")
+        self.entries["Exp Date (YYYY-MM-DD):"].insert(0, values[4] if len(values) > 4 and values[4] not in (None, "None") else "")
+        self.entries["Unit Price:"].insert(0, values[5] if len(values) > 5 and values[5] not in (None, "None") else "")
+        self.entries["Stock:"].insert(0, values[6] if len(values) > 6 and values[6] not in (None, "None") else "")
+        self.entries["Supplier ID:"].insert(0, values[7] if len(values) > 7 and values[7] not in (None, "None") else "")
 
     def add_med(self):
         med_id = self.entries["Medicine ID:"].get().strip()
