@@ -68,7 +68,7 @@ class ReportsForm:
         self._build_tree(("ID", "Name", "Category", "Stock", "Price"), result, "Medicine Availability Report")
 
     def report_expired(self):
-        query = "SELECT Medicine_ID, Medicine_Name, Batch_Number, Expiry_Date, Available_Stock FROM Medicine WHERE Expiry_Date < date('now') ORDER BY Expiry_Date"
+        query = "SELECT Medicine_ID, Medicine_Name, Batch_Number, Expiry_Date, Available_Stock FROM Medicine WHERE Expiry_Date < CURDATE() ORDER BY Expiry_Date"
         result = execute_query(query)
         self._build_tree(("ID", "Name", "Batch", "Expiry Date", "Stock"), result, "Expired Medicines Report")
 
@@ -78,7 +78,7 @@ class ReportsForm:
         self._build_tree(("ID", "Name", "Stock", "Reorder Level"), result, "Low Stock Alert Report")
 
     def report_expiring_soon(self):
-        query = "SELECT Medicine_ID, Medicine_Name, Expiry_Date, Available_Stock FROM Medicine WHERE Expiry_Date BETWEEN date('now') AND date('now', '+30 days') ORDER BY Expiry_Date"
+        query = "SELECT Medicine_ID, Medicine_Name, Expiry_Date, Available_Stock FROM Medicine WHERE Expiry_Date BETWEEN CURDATE() AND (CURDATE() + INTERVAL 30 DAY) ORDER BY Expiry_Date"
         result = execute_query(query)
         self._build_tree(("ID", "Name", "Expiry Date", "Stock"), result, "Medicines Expiring in Next 30 Days")
 
@@ -90,7 +90,7 @@ class ReportsForm:
             JOIN Customer c ON s.Customer_ID = c.Customer_ID
             JOIN Medicine m ON s.Medicine_ID = m.Medicine_ID
             LEFT JOIN Billing b ON s.Sale_ID = b.Sale_ID
-            WHERE date(s.Sale_Date) = date('now')
+            WHERE s.Sale_Date = CURDATE()
             ORDER BY s.Sale_ID DESC
         """
         result = execute_query(query)

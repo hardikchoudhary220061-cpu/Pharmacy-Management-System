@@ -1,7 +1,7 @@
 # forms/billing_form.py
 import random
 import tkinter as tk
-from datetime import datetime
+from datetime import date, datetime
 from tkinter import messagebox, ttk
 from utils.db_config import execute_non_query, execute_query
 
@@ -121,12 +121,17 @@ class BillingForm:
         # Trigger Rule 1: Prevent sale of expired medicine
         if expiry_date:
             try:
-                exp_dt = datetime.strptime(expiry_date, "%Y-%m-%d").date()
-                today = datetime.now().date()
-                if exp_dt < today:
+                if isinstance(expiry_date, str):
+                    exp_dt = datetime.strptime(expiry_date, "%Y-%m-%d").date()
+                elif isinstance(expiry_date, date):
+                    exp_dt = expiry_date
+                else:
+                    exp_dt = None
+
+                if exp_dt and exp_dt < datetime.now().date():
                     messagebox.showerror("PL/SQL Exception (-20001)", f"Cannot sell expired medicine: '{med_name}'\nExpired on: {expiry_date}")
                     return
-            except ValueError:
+            except (ValueError, TypeError):
                 pass
 
         # Trigger Rule 2: Prevent sale when stock is insufficient
@@ -140,14 +145,17 @@ class BillingForm:
         sale_id = "SAL" + str(random.randint(10000, 99999))
         bill_id = "BILL" + str(random.randint(10000, 99999))
 
-        # Record Sale
+        # Record Sale - the trg_before_sale trigger in the database checks
+        # expiry/stock and deducts Available_Stock automatically, so this
+        # app no longer duplicates that logic with a manual UPDATE.
         if not execute_non_query(
             "INSERT INTO Sales (Sale_ID, Customer_ID, Medicine_ID, Quantity_Sold) VALUES (?, ?, ?, ?)",
             (sale_id, cust_id, med_id, qty)
         ):
-            messagebox.showerror("Error", "Failed to record sale transaction.")
+            messagebox.showerror("Error", "Failed to record sale transaction. (The database trigger may have blocked it - check for expired stock or insufficient quantity.)")
             return
 
+        unit_price = float(unit_price)
         total_amount = round(unit_price * qty, 2)
         discount_amount = round(total_amount * (discount / 100), 2)
         gst_amount = round((total_amount - discount_amount) * 0.18, 2)
@@ -163,8 +171,6 @@ class BillingForm:
             messagebox.showerror("Error", "Failed to generate billing record.")
             return
 
-        # Trigger Rule 3: Auto-deduct stock
-        execute_non_query("UPDATE Medicine SET Available_Stock = Available_Stock - ? WHERE Medicine_ID = ?", (qty, med_id))
-
         messagebox.showinfo("Success", f"Sale Completed & Bill Generated!\n\nBill ID: {bill_id}\nMedicine: {med_name}\nNet Amount: ₹{net_amount:.2f}")
         self.load_data()
+
